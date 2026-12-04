@@ -74,7 +74,7 @@
       <dependency>
         <groupId>io.jenkins.plugins</groupId>
         <artifactId>nimbus-jose-jwt-api</artifactId>
-        <version>10.9.1-4.v58e0353801ec</version>
+        <version>10.11-15.v24b_c5b_fddeb_d</version>
       </dependency>
       <dependency>
         <!-- do not exlude the annotations so we can benifit from spotbugs checks but set the to provided so we do not bundle them -->
