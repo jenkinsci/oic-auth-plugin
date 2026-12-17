@@ -140,7 +140,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCrypt;
-import org.springframework.util.Assert;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -1030,10 +1029,7 @@ public class OicSecurityRealm extends SecurityRealm {
     public void doLogout(StaplerRequest2 req, StaplerResponse2 rsp) throws IOException, ServletException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = User.get2(authentication);
-
-        Assert.notNull(user, "User must not be null");
-
-        OicCredentials credentials = user.getProperty(OicCredentials.class);
+        OicCredentials credentials = user == null ? null : user.getProperty(OicCredentials.class);
 
         if (credentials != null) {
             if (this.logoutFromOpenidProvider
