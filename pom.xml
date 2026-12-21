@@ -45,8 +45,8 @@
     <revision>4</revision>
     <changelist>999999-SNAPSHOT</changelist>
     <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
-    <jenkins.baseline>2.479</jenkins.baseline>
-    <jenkins.version>2.539</jenkins.version>
+    <jenkins.baseline>2.541</jenkins.baseline>
+    <jenkins.version>${jenkins.baseline}.3</jenkins.version>
     <spotless.check.skip>false</spotless.check.skip>
     <ban-junit4-imports.skip>false</ban-junit4-imports.skip>
     <spotbugs.effort>Max</spotbugs.effort>
@@ -66,15 +66,9 @@
       <dependency>
         <groupId>io.jenkins.tools.bom</groupId>
         <artifactId>bom-${jenkins.baseline}.x</artifactId>
-        <version>5054.v620b_5d2b_d5e6</version>
+        <version>7002.v028a_3607ddc8</version>
         <type>pom</type>
         <scope>import</scope>
-      </dependency>
-      <!-- Until on bom -->
-      <dependency>
-        <groupId>io.jenkins.plugins</groupId>
-        <artifactId>nimbus-jose-jwt-api</artifactId>
-        <version>10.9.1-4.v58e0353801ec</version>
       </dependency>
       <dependency>
         <!-- do not exlude the annotations so we can benifit from spotbugs checks but set the to provided so we do not bundle them -->
@@ -90,6 +84,12 @@
       <groupId>io.burt</groupId>
       <artifactId>jmespath-core</artifactId>
       <version>0.6.0</version>
+    </dependency>
+    <dependency>
+      <!-- Not used directly: declared so Jenkins requires a version that runs jakarta @PostConstruct (Issue 776) -->
+      <groupId>io.jenkins</groupId>
+      <artifactId>configuration-as-code</artifactId>
+      <optional>true</optional>
     </dependency>
     <dependency>
       <groupId>io.jenkins.plugins</groupId>
