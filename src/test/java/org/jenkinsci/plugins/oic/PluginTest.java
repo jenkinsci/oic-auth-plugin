@@ -721,6 +721,13 @@ class PluginTest {
     }
 
     @Test
+    void testLogoutWhenAnonymous() throws Exception {
+        jenkins.setSecurityRealm(new TestRealm.Builder(wireMock).build());
+        webClient.goTo("logout");
+        assertAnonymous(webClient);
+    }
+
+    @Test
     void testLogoutShouldBeJenkinsOnlyWhenNoProviderLogoutConfigured() throws Exception {
         final TestRealm oicsr = new TestRealm.Builder(wireMock).build();
         jenkins.setSecurityRealm(oicsr);
