@@ -243,7 +243,7 @@
     <dependency>
       <groupId>com.google.oauth-client</groupId>
       <artifactId>google-oauth-client</artifactId>
-      <version>1.39.0</version>
+      <version>1.40.0</version>
       <scope>test</scope>
       <exclusions>
         <exclusion>
