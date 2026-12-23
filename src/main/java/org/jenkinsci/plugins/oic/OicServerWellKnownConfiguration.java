@@ -76,6 +76,11 @@ public class OicServerWellKnownConfiguration extends OicServerConfiguration {
         oidcProviderMetadata = null;
     }
 
+    @Restricted(DoNotUse.class) // for testing only
+    void expireProviderMetadata() {
+        wellKnownExpires = LocalDateTime.now().minusSeconds(1);
+    }
+
     /**
      * Obtain the provider configuration from the configured well known URL if it
      * has not yet been obtained or requires a refresh.
@@ -86,7 +91,7 @@ public class OicServerWellKnownConfiguration extends OicServerConfiguration {
         // so that we can cache and expire the result.
         // pac4j will cache the result yet never expire it.
         LocalDateTime now = LocalDateTime.now();
-        if (this.wellKnownExpires != null && this.wellKnownExpires.isAfter(now)) {
+        if (oidcProviderMetadata != null && this.wellKnownExpires != null && this.wellKnownExpires.isAfter(now)) {
             // configuration is still fresh
             return oidcProviderMetadata;
         }

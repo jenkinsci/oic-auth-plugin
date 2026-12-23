@@ -2,6 +2,7 @@ package org.jenkinsci.plugins.oic;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -9,6 +10,10 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.jenkinsci.plugins.oic.TestRealm.EMAIL_FIELD;
+import static org.jenkinsci.plugins.oic.TestRealm.GROUPS_FIELD;
+import static org.jenkinsci.plugins.oic.plugintest.PluginTestHelper.configureWellKnown;
 import static org.jvnet.hudson.test.JenkinsMatchers.hasKind;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -92,6 +97,30 @@ class OicServerWellKnownConfigurationTest {
                 allOf(
                         hasKind(FormValidation.Kind.WARNING),
                         withMessage("Are you sure you don't want to include 'openid' as a scope?")));
+    }
+
+    @Test
+    void providerMetadataIsCachedUntilItExpires(JenkinsRule jenkinsRule) throws Exception {
+        configureWellKnown(wireMock, null, null);
+        TestRealm realm = new TestRealm(wireMock, null, EMAIL_FIELD, GROUPS_FIELD, true);
+        jenkinsRule.jenkins.setSecurityRealm(realm);
+        OicServerWellKnownConfiguration config = (OicServerWellKnownConfiguration) realm.getServerConfiguration();
+        config.invalidateProviderMetadata();
+        wireMock.resetRequests();
+
+        config.toProviderMetadata();
+        config.toProviderMetadata();
+        wireMock.verify(1, getRequestedFor(urlPathEqualTo("/well.known")));
+
+        config.expireProviderMetadata();
+        config.toProviderMetadata();
+        config.toProviderMetadata();
+        wireMock.verify(2, getRequestedFor(urlPathEqualTo("/well.known")));
+
+        // invalidating must trigger a reload even though the expiry is still in the future
+        config.invalidateProviderMetadata();
+        assertThat(config.toProviderMetadata(), notNullValue());
+        wireMock.verify(3, getRequestedFor(urlPathEqualTo("/well.known")));
     }
 
     private void configureWireMockWellKnownEndpoint(JenkinsRule jenkinsRule) {
